@@ -1,0 +1,9 @@
+from dataclasses import dataclass
+from config import SECTOR_MAP
+@dataclass
+class Vote: specialist:str; score:float; confidence:float; evidence:str; risk:str; relevance:float=1.0
+def C(x):return max(0,min(100,x))
+def all_votes(symbol,s,n):
+ sec=next((k for k,v in SECTOR_MAP.items() if symbol in v),'cross-sector').title()
+ vals=[('Chief Market Strategist',50+18*s['trend']+120*s['momentum_5']+45*s['momentum_20']+10*(s['volume_ratio']-1),.82,'Trend, momentum, volume and price structure.','False breakouts and fast reversals.'),('Dip & Dislocation Specialist',45+min(30,s['dip']*300)+(12 if s['trend']>=0 else -8),.72,'Pullback against recent highs and trend.','A dip can continue falling.'),('Global Economist',52+8*s['trend']-min(18,s['volatility']*20),.58,'Volatility and broad trend regime proxy.','Full macro feeds improve this vote.'),(f'{sec} Specialist',50+15*s['trend']+55*s['momentum_20']+7*(s['volume_ratio']-1),.76,'Sector-specific review.','Sector shocks can dominate.'),('News Intelligence Specialist',50+35*n['score'],min(.82,.4+n['count']*.03),f"Analyzed {n['count']} headlines.",'Headlines may be incomplete.'),('Sentiment Specialist',50+25*n['score']+8*(s['volume_ratio']-1),.62,'Headline tone plus unusual volume.','Sentiment can reverse.'),('Risk Specialist',76-min(38,s['volatility']*35)-(12 if s['trend']<0 else 0),.92,'Volatility and downside conditions.','Historical risk can understate shocks.'),('Opportunity Discovery Specialist',47+min(22,s['dip']*260)+50*max(0,s['momentum_5'])+14*max(0,n['score']),.70,'Searches for strengthening dislocations.','Early signals have less confirmation.'),('Learning Specialist',50+15*s['trend']+40*s['momentum_20'],.55,'Adaptive vote placeholder.','Limited launch history.'),("Devil's Advocate",72-14*sum([s['trend']<0,s['momentum_5']<0,n['score']<0,s['volatility']>.55]),.88,'Challenges contradictory evidence.','May reject trades that later recover.')]
+ return [Vote(a,C(b),c,d,e) for a,b,c,d,e in vals]
